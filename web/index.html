@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Pull</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1>Pull<span class="brand-dot" aria-hidden="true"></span></h1>
+        <p class="tagline"><span class="dot" aria-hidden="true"></span>Reels in, files out</p>
+      </div>
+      <div class="top-actions">
+        <button id="engineBadge" class="engine" type="button" title="Open settings">
+          <span id="engineLed" class="led" aria-hidden="true"></span>
+          <span id="engineText">Checking engine</span>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="pull" aria-labelledby="pullHeading">
+        <h2 id="pullHeading" class="visually-hidden">Pull a file</h2>
+
+        <div class="section-head">
+          <span class="index">01</span>
+          <span>Source</span>
+        </div>
+
+        <div class="source-card">
+          <div class="source-row">
+            <input
+              id="url"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste a YouTube, Instagram, or Spotify link"
+              aria-label="Link to pull"
+            />
+            <button id="clearBtn" class="clear hidden" type="button" aria-label="Clear link">×</button>
+            <button id="pasteBtn" class="paste" type="button" aria-label="Paste from clipboard" title="Paste">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="4" width="8" height="4" rx="1" />
+                <path d="M8 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2" />
+              </svg>
+            </button>
+          </div>
+          <div id="probeStatus" class="probe-status" role="status">
+            <span id="probeLed" class="led" aria-hidden="true"></span>
+            <span id="probeText">Paste a link to begin</span>
+          </div>
+        </div>
+
+        <div id="preview" class="preview hidden">
+          <img id="previewThumb" alt="" />
+          <div class="preview-body">
+            <p id="previewTitle" class="preview-title"></p>
+            <p id="previewMeta" class="preview-meta"></p>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <span class="index">02</span>
+          <span>Format</span>
+        </div>
+
+        <div class="formats" role="group" aria-label="Output format">
+          <button class="format is-selected" type="button" data-format="video" aria-pressed="true">
+            <span class="format-code">MP4</span>
+            <span class="format-caption">Video file</span>
+            <span class="led" aria-hidden="true"></span>
+          </button>
+          <button class="format" type="button" data-format="audio" aria-pressed="false">
+            <span class="format-code">MP3</span>
+            <span class="format-caption">Audio file</span>
+            <span class="led" aria-hidden="true"></span>
+          </button>
+          <button id="photoFormat" class="format hidden" type="button" data-format="photo" aria-pressed="false">
+            <span class="format-code">JPG</span>
+            <span class="format-caption">Photo file</span>
+            <span class="led" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p id="formatNote" class="format-note">Videos keep sound and land as MP4.</p>
+
+        <div class="section-head">
+          <span class="index">03</span>
+          <span id="qualityLabel">Quality</span>
+          <span id="qualityUnit" class="unit"></span>
+        </div>
+
+        <div id="qualities" class="chips" role="group" aria-label="Quality"></div>
+
+        <div class="destination">
+          <span class="mono-label">Save to</span>
+          <button id="destBtn" class="dest" type="button" title="Change download folder">
+            <span id="destPath"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+          </button>
+        </div>
+
+        <button id="pullBtn" class="cta" type="button">
+          <span class="cta-label">Pull</span>
+          <span id="ctaMeta" class="cta-meta">Ready</span>
+          <span class="cta-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M5 20h14" /></svg>
+          </span>
+        </button>
+
+        <div id="progressPanel" class="progress-panel hidden" role="status" aria-live="polite">
+          <div class="progress-head">
+            <span id="progressTitle">Downloading</span>
+            <span id="progressPct" class="mono-label">0%</span>
+          </div>
+          <div class="bar"><div id="progressBar"></div></div>
+          <div class="progress-foot">
+            <span id="progressLine" class="mono-label">Starting…</span>
+            <button id="cancelBtn" class="text-action" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <div id="resultPanel" class="result hidden" aria-live="polite">
+          <div class="result-main">
+            <span class="result-mark" aria-hidden="true">✓</span>
+            <div>
+              <p id="resultTitle" class="result-title"></p>
+              <p id="resultMeta" class="mono-label"></p>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button id="openFolderBtn" class="text-action" type="button">Open folder</button>
+            <button id="dismissResult" class="text-action" type="button">Dismiss</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="library" aria-labelledby="libraryHeading">
+        <div class="library-head">
+          <h2 id="libraryHeading">Library</h2>
+          <span id="libraryMeta" class="mono-label">0 files · 0 B</span>
+        </div>
+        <div class="filters" role="tablist" aria-label="Filter library">
+          <button class="filter is-active" type="button" role="tab" data-filter="all" aria-selected="true">
+            All <span id="countAll">0</span>
+          </button>
+          <button class="filter" type="button" role="tab" data-filter="video" aria-selected="false">
+            Video <span id="countVideo">0</span>
+          </button>
+          <button class="filter" type="button" role="tab" data-filter="audio" aria-selected="false">
+            Audio <span id="countAudio">0</span>
+          </button>
+          <button class="filter" type="button" role="tab" data-filter="photo" aria-selected="false">
+            Photos <span id="countPhoto">0</span>
+          </button>
+        </div>
+        <div id="libraryList" class="library-list"></div>
+        <p id="libraryEmpty" class="library-empty">Files you pull land here.</p>
+        <button id="refreshLibrary" class="text-action refresh" type="button">Refresh</button>
+      </aside>
+    </main>
+
+    <dialog id="settingsDialog" class="settings">
+      <form method="dialog" class="settings-body">
+        <div class="settings-head">
+          <h2>Settings</h2>
+          <button class="icon-btn" value="close" aria-label="Close settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <div class="setting">
+          <div class="setting-head">
+            <span class="mono-label">yt-dlp</span>
+            <span id="ytdlpState" class="setting-state">Checking…</span>
+          </div>
+          <p class="setting-hint">The download engine. Install it once, update it by installing again.</p>
+          <div class="setting-actions">
+            <button id="installYtdlp" class="small-btn" type="button">Install for me</button>
+            <button id="chooseYtdlp" class="small-btn ghost" type="button">Choose binary</button>
+          </div>
+          <p id="ytdlpPath" class="path-label"></p>
+        </div>
+
+        <div class="setting">
+          <div class="setting-head">
+            <span class="mono-label">FFmpeg</span>
+            <span id="ffmpegState" class="setting-state">Checking…</span>
+          </div>
+          <p class="setting-hint">Needed for MP3 and 1080p+ merges. Install with <code>brew install ffmpeg</code> or <code>winget install Gyan.FFmpeg</code>.</p>
+          <div class="setting-actions">
+            <button id="chooseFfmpeg" class="small-btn ghost" type="button">Choose binary</button>
+          </div>
+          <p id="ffmpegPath" class="path-label"></p>
+        </div>
+
+        <div class="setting">
+          <div class="setting-head">
+            <span class="mono-label">Instagram cookies</span>
+            <span id="cookiesState" class="setting-state">Not added</span>
+          </div>
+          <p class="setting-hint">Photo posts and private videos need a logged-in session. Export <code>instagram.com</code> cookies as a Netscape <code>cookies.txt</code> file.</p>
+          <div class="setting-actions">
+            <button id="chooseCookies" class="small-btn" type="button">Choose cookies.txt</button>
+            <button id="removeCookies" class="small-btn ghost" type="button">Remove</button>
+          </div>
+          <p id="cookiesPath" class="path-label"></p>
+        </div>
+
+        <div class="setting">
+          <div class="setting-head">
+            <span class="mono-label">Download folder</span>
+          </div>
+          <div class="setting-actions">
+            <button id="chooseFolder" class="small-btn" type="button">Change folder</button>
+          </div>
+          <p id="folderPath" class="path-label"></p>
+        </div>
+
+        <div class="settings-foot">
+          <span class="mono-label">Pull · desktop</span>
+          <span id="settingsVersion" class="mono-label"></span>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="main.js"></script>
+  </body>
+</html>
